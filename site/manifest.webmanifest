@@ -15,6 +15,7 @@
     {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
+    {"name": "La mia edicola", "url": "./#mia"},
     {"name": "Prima pagina", "url": "./#prima"},
     {"name": "Cerca", "url": "./#cerca"},
     {"name": "Salvati", "url": "./#salvati"}

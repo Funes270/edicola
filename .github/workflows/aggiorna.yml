@@ -1,10 +1,22 @@
 name: Aggiorna notizie
 
+# Come resta aggiornata Edicola
+# - Ogni giro, alla fine, prenota il giro successivo (workflow_dispatch con catena=true).
+#   Il giro prenotato aspetta nel job "attesa" e poi parte: circa un giro ogni 20 minuti.
+# - L'ambiente "ritmo" con una regola "Wait timer" di 18 minuti fa aspettare senza occupare
+#   macchine. Se la regola manca, il job "attesa" aspetta da solo, così il ritmo resta lo stesso.
+# - La pianificazione oraria è solo una riserva: riavvia la catena se mai si interrompe
+#   (GitHub non garantisce l'orario delle esecuzioni pianificate).
+
 on:
   schedule:
-    # ogni 20 minuti (GitHub può ritardare di qualche minuto le esecuzioni pianificate)
-    - cron: "7,27,47 * * * *"
+    - cron: "41 * * * *"
   workflow_dispatch:
+    inputs:
+      catena:
+        description: "Giro prenotato dalla catena automatica (aspetta prima di partire)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["site/**", "engine/**", ".github/workflows/**"]
@@ -13,13 +25,32 @@ permissions:
   contents: write
   pages: write
   id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
+  actions: write
 
 jobs:
+  attesa:
+    if: github.event_name == 'workflow_dispatch' && inputs.catena
+    runs-on: ubuntu-latest
+    environment: ritmo
+    timeout-minutes: 25
+    steps:
+      - name: Mantieni il ritmo di un giro ogni 20 minuti circa
+        env:
+          STATUS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/status.json
+        run: |
+          last=$(curl -fsS --max-time 20 "$STATUS_URL" | python3 -c "import sys, json; print(int(json.load(sys.stdin)['updated']))" || echo 0)
+          gap=$(( $(date +%s) - last ))
+          min=$(( 17 * 60 ))
+          if [ "$gap" -lt "$min" ]; then
+            echo "Ultimo aggiornamento $gap secondi fa: aspetto $(( min - gap )) secondi"
+            sleep $(( min - gap ))
+          else
+            echo "Ultimo aggiornamento $gap secondi fa: si parte"
+          fi
+
   raccogli:
+    needs: attesa
+    if: ${{ !cancelled() && needs.attesa.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -43,9 +74,8 @@ jobs:
         with:
           path: site
 
-      - name: Mantieni attivo l'aggiornamento automatico
+      - name: Evita che GitHub sospenda il repository per inattività
         # GitHub sospende le attività pianificate dopo 60 giorni senza commit: ogni 45 giorni ne fa uno minuscolo
-        if: github.event_name == 'schedule'
         run: |
           last=$(git log -1 --format=%ct)
           if [ $(( $(date +%s) - last )) -gt $(( 45 * 86400 )) ]; then
@@ -60,9 +90,34 @@ jobs:
   pubblica:
     needs: raccogli
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  prenota:
+    # anche se questo giro è fallito, il prossimo resta prenotato
+    needs: [raccogli, pubblica]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: prenota
+      cancel-in-progress: false
+    steps:
+      - name: Prenota il prossimo giro (uno solo alla volta)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          waiting=$(gh run list -R "$GITHUB_REPOSITORY" --workflow aggiorna.yml --event workflow_dispatch --limit 20 \
+            --json databaseId,status --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID and .status != \"completed\")] | length")
+          if [ "$waiting" -gt 0 ]; then
+            echo "C'è già un giro in coda o in corso: non ne prenoto un altro"
+            exit 0
+          fi
+          gh workflow run aggiorna.yml -R "$GITHUB_REPOSITORY" --ref main -f catena=true
+          echo "Prossimo giro prenotato"

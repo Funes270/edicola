@@ -1,5 +1,5 @@
 /* Edicola — service worker: app disponibile offline con le ultime notizie scaricate. */
-const VERSION = 'edicola-v2';
+const VERSION = 'edicola-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

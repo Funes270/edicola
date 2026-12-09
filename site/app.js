@@ -89,7 +89,7 @@ const store = {
 const DEFAULTS = {
   follow: ['cronaca', 'politica', 'economia', 'mondo'], topics: [], region: '', regionInFeed: true, muted: [],
   theme: 'auto', size: 'm', images: true, hideRead: false, win: 24, sort: 'recent', group: true,
-  openDirect: false, auto: true, onboarded: false,
+  openDirect: false, auto: true, onboarded: false, order: [], perBlock: 5,
 };
 let S = Object.assign({}, DEFAULTS, store.get('settings', {}));
 let saved = store.get('saved', {});
@@ -159,6 +159,34 @@ function perTeFn() {
   const tops = S.topics.filter(t => t.inFeed !== false).map(topicFn);
   const reg = S.region && S.regionInFeed ? regionFn(S.region) : null;
   return it => (f.has(it.c) && national(it)) || tops.some(fn => fn(it)) || (reg ? reg(it) : false);
+}
+/* l'ordine delle sezioni scelto da chi legge: regione ('r'), argomenti ('t-id'), categorie seguite ('c-cat') */
+function orderKeys() {
+  const valid = [];
+  if (S.region && REGIONS[S.region]) valid.push('r');
+  for (const t of S.topics) valid.push('t-' + t.id);
+  for (const c of CAT_ORDER) if (S.follow.includes(c)) valid.push('c-' + c);
+  const ok = new Set(valid);
+  const out = (Array.isArray(S.order) ? S.order : []).filter((k, i, a) => ok.has(k) && a.indexOf(k) === i);
+  for (const k of valid) if (!out.includes(k)) out.push(k);
+  return out;
+}
+function prefInfo(k) {
+  if (k === 'r') return { k, view: 'regione', n: REGIONS[S.region][0], i: 'pin', fn: regionFn(S.region) };
+  if (k.startsWith('t-')) {
+    const tp = S.topics.find(t => 't-' + t.id === k);
+    return { k, view: k, n: tp.name, i: 'hash', fn: topicFn(tp), tp };
+  }
+  const c = k.slice(2);
+  return { k, view: k, n: CATS[c].n, dot: CATS[c].c, fn: it => it.c === c && national(it) };
+}
+const prefMark = p => p.dot ? `<span class="dot" style="--c:${p.dot}"></span>` : icon(p.i);
+function moveKey(k, delta) {
+  const o = orderKeys(), i = o.indexOf(k), j = i + delta;
+  if (i < 0 || j < 0 || j >= o.length) return false;
+  [o[i], o[j]] = [o[j], o[i]];
+  S.order = o; saveS();
+  return true;
 }
 function matchedTopic(it) {
   for (const tp of S.topics) if (topicFn(tp)(it)) return tp.name;
@@ -249,11 +277,13 @@ ${others.length ? `<p class="also">Ne parlano anche <b>${others.slice(0, 4).map(
 /* ------------------------------------------------------------------ navigazione */
 const view = $('#view'), tabsEl = $('#tabs'), toolbar = $('#toolbar');
 function tabsList() {
-  const t = [{ k: 'per-te', n: 'Per te', i: 'star' }, { k: 'prima', n: 'Prima pagina', i: 'front' }, { k: 'ultime', n: 'Ultime', i: 'clock' }];
-  if (S.region) t.push({ k: 'regione', n: REGIONS[S.region][0], i: 'pin' });
-  for (const tp of S.topics) t.push({ k: 't-' + tp.id, n: tp.name, i: 'hash', badge: unseen('t-' + tp.id, tp) });
-  const cats = [...S.follow.filter(c => CATS[c]), ...CAT_ORDER.filter(c => !S.follow.includes(c))];
-  for (const c of cats) t.push({ k: 'c-' + c, n: CATS[c].n, dot: CATS[c].c });
+  const t = [{ k: 'per-te', n: 'Per te', i: 'star', fixed: 1 }, { k: 'mia', n: 'La mia edicola', i: 'grid', fixed: 1 },
+    { k: 'prima', n: 'Prima pagina', i: 'front', fixed: 1 }, { k: 'ultime', n: 'Ultime', i: 'clock', fixed: 1 }];
+  for (const k of orderKeys()) {
+    const p = prefInfo(k);
+    t.push({ k: p.view, n: p.n, i: p.i, dot: p.dot, mine: 1, badge: p.tp ? unseen(p.view, p.tp) : 0 });
+  }
+  for (const c of CAT_ORDER) if (!S.follow.includes(c)) t.push({ k: 'c-' + c, n: CATS[c].n, dot: CATS[c].c });
   return t;
 }
 function unseen(k, tp) {
@@ -273,9 +303,11 @@ function renderNav(key) {
   tabsEl.hidden = page !== 'news';
   $$('#bottom a').forEach(a => { if (a.dataset.nav === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const link = (k, n, ic, b) => `<a href="#${esc(k)}"${k === key ? ' aria-current="page"' : ''}>${ic}${esc(n)}${badge(b)}</a>`;
-  let h = list.slice(0, S.region ? 4 : 3).map(t => link(t.k, t.n, icon(t.i))).join('');
-  if (S.topics.length) h += '<h4>I tuoi argomenti</h4>' + list.filter(t => t.k.startsWith('t-')).map(t => link(t.k, t.n, icon('hash'), t.badge)).join('');
-  h += '<h4>Categorie</h4>' + list.filter(t => t.k.startsWith('c-')).map(t => link(t.k, t.n, `<span class="dot" style="--c:${t.dot};margin:0 7px"></span>`)).join('');
+  const mark = t => t.dot ? `<span class="dot" style="--c:${t.dot};margin:0 7px"></span>` : icon(t.i);
+  let h = list.filter(t => t.fixed).map(t => link(t.k, t.n, icon(t.i))).join('');
+  const mine = list.filter(t => t.mine), rest = list.filter(t => !t.fixed && !t.mine);
+  if (mine.length) h += '<h4>Le tue sezioni</h4>' + mine.map(t => link(t.k, t.n, mark(t), t.badge)).join('');
+  if (rest.length) h += `<h4>${mine.length ? 'Altre categorie' : 'Categorie'}</h4>` + rest.map(t => link(t.k, t.n, mark(t))).join('');
   h += '<h4>La tua edicola</h4>' + link('salvati', 'Salvati', icon('bookmark')) + link('argomenti', 'Argomenti e fonti', icon('tag')) + link('impostazioni', 'Impostazioni', icon('gear'));
   $('#snav').innerHTML = h;
 }
@@ -314,6 +346,7 @@ const currentKeyFromStack = () => lastViewKey;
 function viewInfo(key) {
   if (key === 'per-te') return { title: 'Per te', filter: perTeFn(), list: true, tags: true };
   if (key === 'prima') return { title: 'Prima pagina', front: true };
+  if (key === 'mia') return { title: 'La mia edicola', mine: true };
   if (key === 'ultime') return { title: 'Ultime notizie', filter: national, list: true };
   if (key === 'regione') return { title: S.region ? REGIONS[S.region][0] : 'La tua regione', filter: regionFn(S.region), list: !!S.region, region: true };
   if (key.startsWith('c-') && CATS[key.slice(2)]) { const c = key.slice(2); return { title: CATS[c].n, filter: it => it.c === c && national(it), list: true }; }
@@ -339,6 +372,7 @@ function renderView(key) {
   if (V.page) { toolbar.hidden = true; V.page(); return; }
   if (!D) { toolbar.hidden = true; if (!view.querySelector('.sk')) view.innerHTML = skeleton(); return; }
   if (V.front) { toolbar.hidden = true; renderFront(); return; }
+  if (V.mine) { renderMine(); return; }
   if (V.region && !S.region) { toolbar.hidden = true; view.innerHTML = regionPicker(); return; }
   renderToolbar(key);
   const list = entries(V.filter);
@@ -402,6 +436,39 @@ function renderFront() {
 <div class="second">${second.map(g => cardHTML({ it: g.it, n: g.n })).join('')}</div>
 <h2 class="section-h">Altre notizie del giorno</h2><div class="list">${rest.map(g => cardHTML({ it: g.it, n: g.n })).join('')}</div>
 <p class="small" style="margin:18px 0">La prima pagina mette in alto le notizie riprese da più testate nelle ultime ore.</p>`;
+}
+
+/* ------------------------------------------------------------------ la mia edicola: notizie raggruppate per preferenza */
+function renderMine() {
+  const keys = orderKeys();
+  if (!keys.length) {
+    toolbar.hidden = true;
+    view.innerHTML = `<div class="empty"><h2>La tua edicola è vuota</h2><p>Qui trovi le notizie divise per gli argomenti, le categorie e la regione che segui, nell'ordine che preferisci.</p><a class="btn primary" href="#argomenti">Scegli gli argomenti</a></div>`;
+    return;
+  }
+  toolbar.hidden = false;
+  const w = S.win <= 6 ? 6 : S.win <= 24 ? 24 : 72;
+  toolbar.innerHTML = `<div class="seg" role="group" aria-label="Periodo">${[[6, '6 ore'], [24, '24 ore'], [72, '3 giorni']].map(([v, n]) => `<button data-act="win" data-v="${v}" aria-pressed="${w === v}">${n}</button>`).join('')}</div>
+<div class="seg" role="group" aria-label="Notizie per sezione"><span class="seg-l">Per sezione</span>${[3, 5, 8].map(v => `<button data-act="per-block" data-v="${v}" aria-pressed="${(S.perBlock || 5) === v}">${v}</button>`).join('')}</div>
+<label class="toggle"><input type="checkbox" data-set="hideRead"${S.hideRead ? ' checked' : ''}>Nascondi già letti</label>`;
+  const per = S.perBlock || 5;
+  const used = new Set();
+  const blocks = keys.map(k => {
+    const p = prefInfo(k);
+    const all = entries(p.fn, { sort: 'recent' });
+    const shown = [];
+    for (const e of all) { if (shown.length >= per) break; if (!used.has(e.it.k)) { shown.push(e); used.add(e.it.k); } }
+    return { p, total: all.length, shown };
+  });
+  const id = k => 'blk-' + k.replace(/[^a-z0-9-]/gi, '');
+  view.innerHTML = `<div class="jump" role="navigation" aria-label="Vai alla sezione">${blocks.map(b => `<button class="chip" data-act="jump" data-target="${id(b.p.k)}">${prefMark(b.p)}${esc(b.p.n)} <small>${b.total}</small></button>`).join('')}<a class="chip" href="#argomenti">${icon('gear')}Ordina</a></div>
+${blocks.map(b => `<section class="blk" id="${id(b.p.k)}">
+<header class="blk-h"><a class="blk-n" href="#${esc(b.p.view)}">${prefMark(b.p)}${esc(b.p.n)}</a><span class="blk-c">${b.total === 1 ? '1 notizia' : b.total + ' notizie'}</span><span class="sp"></span>
+<button class="act" data-act="mv-block" data-k="${esc(b.p.k)}" data-d="-1" aria-label="Sposta ${esc(b.p.n)} più su"${keys[0] === b.p.k ? ' disabled' : ''}>${icon('up')}</button><button class="act" data-act="mv-block" data-k="${esc(b.p.k)}" data-d="1" aria-label="Sposta ${esc(b.p.n)} più giù"${keys[keys.length - 1] === b.p.k ? ' disabled' : ''}>${icon('down')}</button></header>
+${b.shown.length ? `<div class="list">${b.shown.map(e => cardHTML(e)).join('')}</div>` : `<p class="small blk-empty">${b.total ? 'Le notizie di questa sezione sono già nelle sezioni più in alto.' : `Niente di nuovo ${S.win < 72 ? `nelle ultime ${S.win} ore` : 'negli ultimi 3 giorni'}.`}</p>`}
+${b.total > b.shown.length ? `<a class="blk-all" href="#${esc(b.p.view)}">Tutte le notizie di ${esc(b.p.n)} ›</a>` : ''}
+</section>`).join('')}
+<p class="small" style="margin:22px 0">Ogni notizia compare una volta sola, nella prima sezione in cui rientra. Cambia l'ordine con le frecce o da «Argomenti».</p>`;
 }
 
 /* ------------------------------------------------------------------ colonna destra */
@@ -540,7 +607,10 @@ function pageTopics() {
   const have = new Set(S.topics.map(t => t.name.toLowerCase()));
   const srcRows = sourcesRows();
   view.innerHTML = `<div class="page">
-<h1>Argomenti e fonti</h1><p class="intro">Decidi cosa finisce in «Per te»: categorie, argomenti con parole tue, la tua regione e le testate da leggere.</p>
+<h1>Argomenti e fonti</h1><p class="intro">Decidi cosa finisce in «Per te» e in «La mia edicola»: categorie, argomenti con parole tue, la tua regione e le testate da leggere.</p>
+<h2>Ordine delle tue sezioni</h2>
+<p class="small">Trascina ${icon('grip')} oppure usa le frecce. Quest'ordine vale per le schede in alto, per il menu e per «La mia edicola».</p>
+<ol class="olist" id="olist">${orderRows()}</ol>
 <h2>Categorie che segui</h2>
 <div class="chips">${CAT_ORDER.map(c => `<button class="chip" data-act="follow" data-cat="${c}" aria-pressed="${S.follow.includes(c)}"><span class="dot" style="--c:${CATS[c].c}"></span>${CATS[c].n}${D ? ` <small>${counts[c] || 0}</small>` : ''}</button>`).join('')}</div>
 <p class="small">Il numero indica le notizie delle ultime 24 ore.</p>
@@ -557,9 +627,69 @@ ${S.topics.length ? S.topics.map(tp => `<div class="topic"><div class="lab"><b>$
 <div class="srcs"><input type="search" id="srcq" placeholder="Cerca una testata" aria-label="Cerca una testata"><p class="small">Spegni una testata per non vederla più in nessuna sezione. ${muted.size ? `${muted.size} ${muted.size === 1 ? 'testata nascosta' : 'testate nascoste'}.` : ''}</p>
 <div class="rows" id="srclist">${srcRows}</div></div>
 </div>`;
+  enableDrag();
   $('#srcq').addEventListener('input', ev => {
     const q = norm(ev.target.value);
     $$('#srclist .row').forEach(r => { r.hidden = q && !norm(r.dataset.name).includes(q); });
+  });
+}
+function orderRows() {
+  const keys = orderKeys();
+  if (!keys.length) return '<li class="small" style="padding:12px 0">Segui una categoria, aggiungi un argomento o scegli la regione: compariranno qui.</li>';
+  return keys.map((k, i) => {
+    const p = prefInfo(k);
+    const kind = k === 'r' ? 'regione' : k.startsWith('t-') ? 'argomento' : 'categoria';
+    return `<li class="orow" data-k="${esc(k)}"><span class="handle" title="Trascina per spostare" aria-hidden="true">${icon('grip')}</span>${prefMark(p)}<span class="olab"><b>${esc(p.n)}</b><span>${kind}</span></span>
+<button class="act" data-act="mv" data-k="${esc(k)}" data-d="-1" aria-label="Sposta ${esc(p.n)} su"${i === 0 ? ' disabled' : ''}>${icon('up')}</button><button class="act" data-act="mv" data-k="${esc(k)}" data-d="1" aria-label="Sposta ${esc(p.n)} giù"${i === keys.length - 1 ? ' disabled' : ''}>${icon('down')}</button></li>`;
+  }).join('');
+}
+function refreshOrder(focusKey, dir) {
+  const ol = $('#olist');
+  if (ol) ol.innerHTML = orderRows();
+  renderNav(rendered);
+  if (focusKey && ol) {
+    const b = ol.querySelector(`[data-k="${CSS.escape(focusKey)}"] [data-d="${dir}"]`) || ol.querySelector(`[data-k="${CSS.escape(focusKey)}"] [data-act=mv]:not([disabled])`);
+    if (b) b.focus();
+  }
+}
+/* trascinamento con dito o mouse sulla maniglia */
+function enableDrag() {
+  const ol = $('#olist');
+  if (!ol || ol.dataset.drag) return;
+  ol.dataset.drag = '1';
+  let row = null;
+  const move = e => {
+    if (!row) return;
+    let before = null;
+    for (const r of ol.querySelectorAll('.orow')) {
+      if (r === row) continue;
+      const b = r.getBoundingClientRect();
+      if (e.clientY < b.top + b.height / 2) { before = r; break; }
+    }
+    if (before) { if (row.nextElementSibling !== before) ol.insertBefore(row, before); }
+    else if (ol.lastElementChild !== row) ol.appendChild(row);
+  };
+  const end = () => {
+    window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', end);
+    window.removeEventListener('pointercancel', end);
+    if (!row) return;
+    row.classList.remove('dragging');
+    row = null;
+    S.order = [...ol.querySelectorAll('.orow')].map(r => r.dataset.k);
+    saveS();
+    refreshOrder();
+  };
+  ol.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.handle');
+    if (!h || e.button > 0) return;
+    e.preventDefault();
+    row = h.closest('.orow');
+    row.classList.add('dragging');
+    // ascolto sulla finestra: il rilascio conta anche fuori dall'elenco
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
   });
 }
 function sourcesRows() {
@@ -787,6 +917,8 @@ function importData(text) {
     s.follow = Array.isArray(s.follow) ? s.follow.filter(c => CATS[c]) : DEFAULTS.follow;
     s.muted = Array.isArray(s.muted) ? s.muted.map(String) : [];
     if (s.region && !REGIONS[s.region]) s.region = '';
+    s.order = Array.isArray(s.order) ? s.order.map(String) : [];
+    s.perBlock = [3, 5, 8].includes(+s.perBlock) ? +s.perBlock : 5;
     S = s; muted = new Set(S.muted);
     if (o.saved && typeof o.saved === 'object') saved = Object.assign({}, saved, o.saved);
     saveS(); store.set('saved', saved); topicCache.clear(); applyTheme();
@@ -814,8 +946,12 @@ document.addEventListener('click', async e => {
       case 'sort': S.sort = a.dataset.v; saveS(); refresh(); return;
       case 'show-read': S.hideRead = false; saveS(); refresh(); return;
       case 'more': more(); a.remove(); return;
-      case 'follow': { const c = a.dataset.cat; S.follow = S.follow.includes(c) ? S.follow.filter(x => x !== c) : [...S.follow, c]; saveS(); a.setAttribute('aria-pressed', S.follow.includes(c)); renderNav(rendered); } return;
-      case 'add-preset': { const p = PRESETS.find(x => x.name === a.dataset.name); if (p) { addPreset(p); a.remove(); renderNav(rendered); const y = scrollY; pageTopics(); scrollTo(0, y); } } return;
+      case 'per-block': S.perBlock = +a.dataset.v; saveS(); refresh(); return;
+      case 'jump': { const t = document.getElementById(a.dataset.target); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return;
+      case 'mv': if (moveKey(a.dataset.k, +a.dataset.d)) refreshOrder(a.dataset.k, a.dataset.d); return;
+      case 'mv-block': if (moveKey(a.dataset.k, +a.dataset.d)) { const y = scrollY; refresh(); scrollTo(0, y); const t = document.getElementById('blk-' + a.dataset.k.replace(/[^a-z0-9-]/gi, '')); if (t) t.scrollIntoView({ block: 'nearest' }); } return;
+      case 'follow': { const c = a.dataset.cat; S.follow = S.follow.includes(c) ? S.follow.filter(x => x !== c) : [...S.follow, c]; saveS(); a.setAttribute('aria-pressed', S.follow.includes(c)); refreshOrder(); } return;
+      case 'add-preset': { const p = PRESETS.find(x => x.name === a.dataset.name); if (p) { addPreset(p); const y = scrollY; renderNav(rendered); pageTopics(); scrollTo(0, y); } } return;
       case 'new-topic': topicForm(null); return;
       case 'edit-topic': topicForm(S.topics.find(t => t.id === a.dataset.tid)); return;
       case 'del-topic': {
@@ -878,7 +1014,7 @@ document.addEventListener('change', e => {
   S[key] = v;
   saveS();
   if (key === 'theme' || key === 'size') { applyTheme(); return; }
-  if (key === 'region') { renderNav(rendered); if (rendered === 'regione' || rendered === 'per-te') refresh(); else if (rendered === 'argomenti') toast(v ? `Regione: ${REGIONS[v][0]}` : 'Nessuna regione'); return; }
+  if (key === 'region') { renderNav(rendered); if (rendered === 'regione' || rendered === 'per-te') refresh(); else if (rendered === 'argomenti') { refreshOrder(); toast(v ? `Regione: ${REGIONS[v][0]}` : 'Nessuna regione'); } return; }
   if (key === 'auto') { scheduleAuto(); return; }
   if (!['argomenti', 'impostazioni'].includes(rendered)) refresh();
 });
