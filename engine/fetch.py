@@ -449,7 +449,7 @@ def trending(items: list[dict], now: int) -> list[dict]:
 ACCEPT_FEED = "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5"
 # cortesia verso i siti: poche richieste insieme per sito, Google News una alla volta e distanziate
 HOST_LIMIT = {"news.google.com": 1}
-HOST_GAP = {"news.google.com": 1.5}
+HOST_GAP = {"news.google.com": 2.5}
 _host_sem: dict[str, threading.Semaphore] = {}
 _host_last: dict[str, float] = {}
 _host_lock = threading.Lock()
