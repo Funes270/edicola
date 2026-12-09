@@ -3,6 +3,7 @@
   "sources": [
     {"id": "ansa", "name": "ANSA", "site": "https://www.ansa.it", "feeds": [
       {"url": "https://www.ansa.it/sito/ansait_rss.xml"},
+      {"url": "https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml"},
       {"url": "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml", "cat": "cronaca"},
       {"url": "https://www.ansa.it/sito/notizie/politica/politica_rss.xml", "cat": "politica"},
       {"url": "https://www.ansa.it/sito/notizie/economia/economia_rss.xml", "cat": "economia"},
@@ -10,7 +11,8 @@
       {"url": "https://www.ansa.it/sito/notizie/sport/sport_rss.xml", "cat": "sport"},
       {"url": "https://www.ansa.it/sito/notizie/cultura/cultura_rss.xml", "cat": "cultura"},
       {"url": "https://www.ansa.it/sito/notizie/tecnologia/tecnologia_rss.xml", "cat": "tecnologia"},
-      {"url": "https://www.ansa.it/canale_scienza/notizie/scienza_rss.xml", "cat": "scienza"},
+      {"url": "https://www.ansa.it/sito/notizie/cultura/cinema/cinema_rss.xml", "cat": "spettacoli"},
+      {"url": "https://www.ansa.it/canale_scienza_tecnica/notizie/scienzaetecnica_rss.xml", "cat": "scienza"},
       {"url": "https://www.ansa.it/canale_saluteebenessere/notizie/saluteebenessere_rss.xml", "cat": "salute"},
       {"url": "https://www.ansa.it/canale_motori/notizie/motori_rss.xml", "cat": "motori"},
       {"url": "https://www.ansa.it/canale_ambiente/notizie/ambiente_rss.xml", "cat": "ambiente"},
@@ -84,7 +86,6 @@
     {"id": "skytg24", "name": "Sky TG24", "site": "https://tg24.sky.it", "feeds": [
       {"url": "https://tg24.sky.it/rss/tg24.xml"},
       {"url": "https://tg24.sky.it/rss/tg24_cronaca.xml", "cat": "cronaca"},
-      {"url": "https://tg24.sky.it/rss/tg24_politica.xml", "cat": "politica"},
       {"url": "https://tg24.sky.it/rss/tg24_economia.xml", "cat": "economia"},
       {"url": "https://tg24.sky.it/rss/tg24_mondo.xml", "cat": "mondo"},
       {"url": "https://tg24.sky.it/rss/tg24_tecnologia.xml", "cat": "tecnologia"},
@@ -95,10 +96,9 @@
       {"url": "https://www.rainews.it/rss/tutti"},
       {"url": "https://www.rainews.it/rss/cronaca", "cat": "cronaca"},
       {"url": "https://www.rainews.it/rss/politica", "cat": "politica"},
-      {"url": "https://www.rainews.it/rss/economia", "cat": "economia"},
+      {"url": "https://www.rainews.it/rss/ultimora"},
       {"url": "https://www.rainews.it/rss/esteri", "cat": "mondo"},
-      {"url": "https://www.rainews.it/rss/scienza-e-tecnologia", "cat": "scienza"},
-      {"url": "https://www.rainews.it/rss/cultura", "cat": "cultura"},
+      {"url": "https://www.rainews.it/rss/sport", "cat": "sport"},
       {"url": "https://www.rainews.it/rss/ambiente", "cat": "ambiente"}
     ]},
     {"id": "tgcom24", "name": "TGCom24", "site": "https://www.tgcom24.mediaset.it", "feeds": [
@@ -108,7 +108,6 @@
       {"url": "https://www.tgcom24.mediaset.it/rss/economia.xml", "cat": "economia"},
       {"url": "https://www.tgcom24.mediaset.it/rss/mondo.xml", "cat": "mondo"},
       {"url": "https://www.tgcom24.mediaset.it/rss/spettacolo.xml", "cat": "spettacoli"},
-      {"url": "https://www.tgcom24.mediaset.it/rss/tech.xml", "cat": "tecnologia"},
       {"url": "https://www.tgcom24.mediaset.it/rss/salute.xml", "cat": "salute"}
     ]},
     {"id": "agi", "name": "AGI", "site": "https://www.agi.it", "feeds": [
@@ -136,15 +135,6 @@
     {"id": "internazionale", "name": "Internazionale", "site": "https://www.internazionale.it", "feeds": [
       {"url": "https://www.internazionale.it/sitemaps/rss.xml"}
     ]},
-    {"id": "avvenire", "name": "Avvenire", "site": "https://www.avvenire.it", "feeds": [
-      {"url": "https://www.avvenire.it/rss"}
-    ]},
-    {"id": "ilgiornale", "name": "il Giornale", "site": "https://www.ilgiornale.it", "feeds": [
-      {"url": "https://www.ilgiornale.it/feed.xml"}
-    ]},
-    {"id": "libero", "name": "Libero", "site": "https://www.liberoquotidiano.it", "feeds": [
-      {"url": "https://www.liberoquotidiano.it/rss.xml"}
-    ]},
     {"id": "messaggero", "name": "Il Messaggero", "site": "https://www.ilmessaggero.it", "feeds": [
       {"url": "https://www.ilmessaggero.it/rss/home.xml"}
     ]},
@@ -155,7 +145,7 @@
       {"url": "https://www.ilgazzettino.it/rss/home.xml"}
     ]},
     {"id": "lastampa", "name": "La Stampa", "site": "https://www.lastampa.it", "feeds": [
-      {"url": "https://www.lastampa.it/rss/homepage/rss2.0.xml"}
+      {"url": "https://www.lastampa.it/rss/copertina.xml"}
     ]},
     {"id": "domani", "name": "Domani", "site": "https://www.editorialedomani.it", "feeds": [
       {"url": "https://www.editorialedomani.it/rss"}
@@ -181,17 +171,15 @@
     {"id": "focus", "name": "Focus", "site": "https://www.focus.it", "feeds": [
       {"url": "https://www.focus.it/rss", "cat": "scienza"}
     ]},
-    {"id": "lescienze", "name": "Le Scienze", "site": "https://www.lescienze.it", "feeds": [
-      {"url": "https://www.lescienze.it/rss/all/rss2.0.xml", "cat": "scienza"}
-    ]},
     {"id": "gazzetta", "name": "La Gazzetta dello Sport", "site": "https://www.gazzetta.it", "feeds": [
       {"url": "https://www.gazzetta.it/rss/home.xml", "cat": "sport"}
     ]},
     {"id": "corrieredellosport", "name": "Corriere dello Sport", "site": "https://www.corrieredellosport.it", "feeds": [
-      {"url": "https://www.corrieredellosport.it/rss", "cat": "sport"}
+      {"url": "https://www.corrieredellosport.it/rss/calcio", "cat": "sport"},
+      {"url": "https://www.corrieredellosport.it/rss/formula-1", "cat": "sport"}
     ]},
     {"id": "tuttosport", "name": "Tuttosport", "site": "https://www.tuttosport.com", "feeds": [
-      {"url": "https://www.tuttosport.com/rss", "cat": "sport"}
+      {"url": "https://www.tuttosport.com/rss/calcio", "cat": "sport"}
     ]},
     {"id": "motor1", "name": "Motor1", "site": "https://it.motor1.com", "feeds": [
       {"url": "https://it.motor1.com/rss/news/all/", "cat": "motori"}
@@ -201,12 +189,6 @@
     ]},
     {"id": "rollingstone", "name": "Rolling Stone Italia", "site": "https://www.rollingstone.it", "feeds": [
       {"url": "https://www.rollingstone.it/feed/", "cat": "spettacoli"}
-    ]},
-    {"id": "comingsoon", "name": "ComingSoon", "site": "https://www.comingsoon.it", "feeds": [
-      {"url": "https://www.comingsoon.it/rss/news/", "cat": "spettacoli"}
-    ]},
-    {"id": "lifegate", "name": "LifeGate", "site": "https://www.lifegate.it", "feeds": [
-      {"url": "https://www.lifegate.it/feed", "cat": "ambiente"}
     ]},
     {"id": "rinnovabili", "name": "Rinnovabili.it", "site": "https://www.rinnovabili.it", "feeds": [
       {"url": "https://www.rinnovabili.it/feed/", "cat": "ambiente"}

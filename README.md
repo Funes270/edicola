@@ -6,7 +6,7 @@ Aggregatore di notizie in lingua italiana, per argomento. Si apre dal browser e 
 
 ## Cosa fa
 
-- Raccoglie ogni 20 minuti i feed RSS di circa 40 testate italiane (agenzie, quotidiani nazionali, tv, siti tematici), le redazioni regionali ANSA e Google News Italia.
+- Raccoglie ogni 20 minuti i feed RSS di oltre 30 testate italiane (agenzie, quotidiani nazionali, tv, siti tematici), le redazioni regionali ANSA e Google News Italia, che porta con sé decine di altre testate.
 - Ordina le notizie in 12 categorie (cronaca, politica, economia, mondo, tecnologia, scienza, salute, ambiente, sport, cultura, spettacoli, motori) e per regione.
 - Riconosce la stessa notizia ripresa da più testate e la mostra una volta sola, con il confronto tra le fonti.
 - Calcola «di cosa si parla»: i nomi e i temi citati da più testate nelle ultime 12 ore.
@@ -43,5 +43,8 @@ Il motore legge anche il `news.json` già pubblicato, così ogni notizia resta i
 GitHub sospende le attività pianificate dei repository senza commit da 60 giorni: il workflow fa da sé un piccolo commit ogni 45 giorni per restare attivo.
 
 ## Note sui contenuti
+
+Il motore si presenta come lettore RSS (`EdicolaRSS`), fa poche richieste per sito e distanzia quelle a Google News. Se una testata rifiuta i lettori automatici, il suo feed risulta «non raggiungibile» nello stato del servizio e non viene aggirato: le sue notizie possono comunque arrivare tramite Google News.
+
 
 Edicola mostra solo titolo, sommario e immagine che ciascuna testata pubblica nel proprio feed RSS, sempre con il link all'articolo originale. I contenuti restano dei rispettivi editori.

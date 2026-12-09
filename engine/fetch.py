@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import unicodedata
 from collections import Counter, defaultdict
@@ -35,8 +36,6 @@ MAX_ITEMS = 4500           # tetto di sicurezza sul numero di articoli
 SUMMARY_CHARS = 320
 TIMEOUT = 20
 READER_UA = "Mozilla/5.0 (compatible; EdicolaRSS/1.0; +https://github.com/Funes270/edicola)"
-BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-              "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 
 CATEGORIES = ["cronaca", "politica", "economia", "mondo", "tecnologia", "scienza",
               "salute", "ambiente", "sport", "cultura", "spettacoli", "motori"]
@@ -443,33 +442,62 @@ def trending(items: list[dict], now: int) -> list[dict]:
 
 # ---------------------------------------------------------------- download
 
+ACCEPT_FEED = "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5"
+# cortesia verso i siti: poche richieste insieme per sito, Google News una alla volta e distanziate
+HOST_LIMIT = {"news.google.com": 1}
+HOST_GAP = {"news.google.com": 1.5}
+_host_sem: dict[str, threading.Semaphore] = {}
+_host_last: dict[str, float] = {}
+_host_lock = threading.Lock()
+
+
+def prepare_hosts(tasks: list[dict]) -> None:
+    for t in tasks:
+        h = urlsplit(t["url"]).netloc
+        _host_sem.setdefault(h, threading.Semaphore(HOST_LIMIT.get(h, 3)))
+        _host_last.setdefault(h, 0.0)
+
+
 def fetch_feed(task: dict) -> tuple[dict, bytes | None, dict]:
+    """Scarica un feed presentandosi come lettore RSS. Se il sito rifiuta (401/403/429)
+    il feed viene segnato come non raggiungibile: nessun tentativo di aggirare il blocco."""
     url = task["url"]
+    host = urlsplit(url).netloc
     status = {"src": task["src"], "url": url, "ok": False, "n": 0, "ms": 0, "err": ""}
-    t0 = time.time()
-    headers = {"User-Agent": READER_UA,
-               "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
-               "Accept-Language": "it-IT,it;q=0.9"}
     body = None
-    for attempt in range(3):
-        try:
-            r = requests.get(url, headers=headers, timeout=TIMEOUT)
-            if r.status_code in (401, 403, 406, 429) and headers["User-Agent"] == READER_UA:
-                headers["User-Agent"] = BROWSER_UA
+    headers = {"User-Agent": READER_UA, "Accept": ACCEPT_FEED, "Accept-Language": "it-IT,it;q=0.9"}
+    sem = _host_sem.get(host) or threading.Semaphore(3)
+    with sem:
+        gap = HOST_GAP.get(host, 0)
+        if gap:
+            with _host_lock:
+                wait = _host_last.get(host, 0) + gap - time.time()
+            if wait > 0:
+                time.sleep(wait)
+        t0 = time.time()
+        for attempt in range(3):
+            try:
+                r = requests.get(url, headers=headers, timeout=TIMEOUT)
+            except requests.RequestException as ex:
+                status["err"] = type(ex).__name__
+                time.sleep(1.5)
+                continue
+            if r.status_code == 406 and headers["Accept"] != "*/*":
+                headers = dict(headers, Accept="*/*")  # negoziazione del formato, non un travestimento
+                continue
+            if r.status_code >= 500 and attempt < 2:
+                status["err"] = f"HTTP {r.status_code}"
+                time.sleep(1.5)
                 continue
             if r.status_code >= 400:
                 status["err"] = f"HTTP {r.status_code}"
-                if r.status_code >= 500 and attempt < 2:
-                    time.sleep(1.5)
-                    continue
                 break
-            body = r.content
-            status["err"] = ""
+            body, status["err"] = r.content, ""
             break
-        except requests.RequestException as ex:
-            status["err"] = type(ex).__name__
-            time.sleep(1)
-    status["ms"] = int((time.time() - t0) * 1000)
+        status["ms"] = int((time.time() - t0) * 1000)
+        if gap:
+            with _host_lock:
+                _host_last[host] = time.time()
     return task, body, status
 
 
@@ -651,6 +679,9 @@ def main() -> int:
     src_meta = {s["id"]: s for s in cfg["sources"]}
     register_outlets(cfg["sources"])
     tasks = [dict(fd, src=s["id"]) for s in cfg["sources"] for fd in s["feeds"]]
+    prepare_hosts(tasks)
+    # i feed di Google News per ultimi, cosi la loro coda lenta non trattiene gli altri
+    tasks.sort(key=lambda t: "news.google.com" in t["url"])
     now = int(time.time())
     t0 = time.time()
 
