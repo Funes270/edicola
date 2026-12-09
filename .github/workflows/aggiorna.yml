@@ -89,6 +89,8 @@ jobs:
 
   pubblica:
     needs: raccogli
+    # "attesa" è saltata nei giri non prenotati: senza questa condizione GitHub salterebbe anche la pubblicazione
+    if: ${{ !cancelled() && needs.raccogli.result == 'success' }}
     runs-on: ubuntu-latest
     concurrency:
       group: pages
