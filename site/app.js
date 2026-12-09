@@ -19,9 +19,9 @@ const CATS = {
   salute: { n: 'Salute', c: '#db2777' }, ambiente: { n: 'Ambiente', c: '#65a30d' },
   sport: { n: 'Sport', c: '#ea580c' }, cultura: { n: 'Cultura', c: '#a16207' },
   spettacoli: { n: 'Spettacoli', c: '#c026d3' }, motori: { n: 'Motori', c: '#64748b' },
-  attualita: { n: 'Attualità', c: '#8a8a8a' },
+  attualita: { n: 'Altre notizie', c: '#8a8a8a' },
 };
-const CAT_ORDER = ['cronaca', 'politica', 'economia', 'mondo', 'tecnologia', 'scienza', 'salute', 'ambiente', 'sport', 'cultura', 'spettacoli', 'motori'];
+const CAT_ORDER = ['cronaca', 'politica', 'economia', 'mondo', 'tecnologia', 'scienza', 'salute', 'ambiente', 'sport', 'cultura', 'spettacoli', 'motori', 'attualita'];
 
 const REGIONS = {
   'abruzzo': ['Abruzzo', ["Abruzzo", "L'Aquila", 'Pescara', 'Chieti', 'Teramo']],
@@ -152,11 +152,13 @@ function regionFn(code) {
   const re = new RegExp('(^|[^\\p{L}])(' + R[1].map(reEsc).join('|') + ')(?![\\p{L}])', 'u');
   return it => it.r === code || (it.c !== 'sport' && re.test(it.t + ' ' + (it.s || '')));
 }
+// le notizie solo locali (dalle redazioni regionali) stanno nella sezione della regione, non in quelle nazionali
+const national = it => !it.lo || it.r === S.region;
 function perTeFn() {
   const f = new Set(S.follow);
   const tops = S.topics.filter(t => t.inFeed !== false).map(topicFn);
   const reg = S.region && S.regionInFeed ? regionFn(S.region) : null;
-  return it => f.has(it.c) || tops.some(fn => fn(it)) || (reg ? reg(it) : false);
+  return it => (f.has(it.c) && national(it)) || tops.some(fn => fn(it)) || (reg ? reg(it) : false);
 }
 function matchedTopic(it) {
   for (const tp of S.topics) if (topicFn(tp)(it)) return tp.name;
@@ -187,7 +189,7 @@ function frontGroups(limit = 40) {
   const t = now(), min = t - 18 * 3600, G = new Map();
   for (const it of D.items) {
     if (it.d < min) break;
-    if (muted.has(it.src)) continue;
+    if (muted.has(it.src) || it.lo) continue;
     let g = G.get(it.k);
     if (!g) G.set(it.k, g = { k: it.k, items: [], srcs: new Set(), last: 0 });
     g.items.push(it); g.srcs.add(it.src); g.last = Math.max(g.last, it.d);
@@ -312,9 +314,9 @@ const currentKeyFromStack = () => lastViewKey;
 function viewInfo(key) {
   if (key === 'per-te') return { title: 'Per te', filter: perTeFn(), list: true, tags: true };
   if (key === 'prima') return { title: 'Prima pagina', front: true };
-  if (key === 'ultime') return { title: 'Ultime notizie', filter: () => true, list: true };
+  if (key === 'ultime') return { title: 'Ultime notizie', filter: national, list: true };
   if (key === 'regione') return { title: S.region ? REGIONS[S.region][0] : 'La tua regione', filter: regionFn(S.region), list: !!S.region, region: true };
-  if (key.startsWith('c-') && CATS[key.slice(2)]) { const c = key.slice(2); return { title: CATS[c].n, filter: it => it.c === c, list: true }; }
+  if (key.startsWith('c-') && CATS[key.slice(2)]) { const c = key.slice(2); return { title: CATS[c].n, filter: it => it.c === c && national(it), list: true }; }
   if (key.startsWith('t-')) {
     const tp = S.topics.find(t => 't-' + t.id === key);
     if (tp) return { title: tp.name, filter: topicFn(tp), list: true, topic: tp };
@@ -427,7 +429,7 @@ function openReader(id) {
   markRead(id);
   const cat = CATS[it.c] || CATS.attualita;
   const others = D ? clusterItems(it.k).filter(x => x.id !== it.id && x.src !== it.src) : [];
-  const more = D ? D.items.filter(x => x.c === it.c && x.k !== it.k && !muted.has(x.src)).slice(0, 6) : [];
+  const more = D ? D.items.filter(x => x.c === it.c && x.k !== it.k && !muted.has(x.src) && national(x)).slice(0, 6) : [];
   const relList = arr => `<ul class="rel">${arr.map(o => `<li><a href="#leggi-${esc(o.id)}" data-replace><b>${esc(o.t)}</b><span>${esc(srcName(o.src))} · ${rel(o.d)}</span></a></li>`).join('')}</ul>`;
   const name = nameOf(it);
   reader.innerHTML = `<div class="pane">
@@ -533,7 +535,7 @@ function pageSaved() {
 
 function pageTopics() {
   const counts = {};
-  if (D) { const min = now() - 24 * 3600; for (const it of D.items) { if (it.d < min) break; counts[it.c] = (counts[it.c] || 0) + 1; } }
+  if (D) { const min = now() - 24 * 3600; for (const it of D.items) { if (it.d < min) break; if (national(it) && !muted.has(it.src)) counts[it.c] = (counts[it.c] || 0) + 1; } }
   const tcount = tp => D ? entries(topicFn(tp), { win: 24, hideRead: false }).length : 0;
   const have = new Set(S.topics.map(t => t.name.toLowerCase()));
   const srcRows = sourcesRows();

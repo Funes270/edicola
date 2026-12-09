@@ -33,7 +33,8 @@ import requests
 HERE = os.path.dirname(os.path.abspath(__file__))
 WINDOW_HOURS = 72          # quanto a lungo restano le notizie
 MAX_ITEMS = 4500           # tetto di sicurezza sul numero di articoli
-SUMMARY_CHARS = 320
+SUMMARY_CHARS = 260
+REGIONAL_AGG_MAX = 40     # articoli massimi per ricerca regionale di Google News
 TIMEOUT = 20
 READER_UA = "Mozilla/5.0 (compatible; EdicolaRSS/1.0; +https://github.com/Funes270/edicola)"
 
@@ -298,6 +299,9 @@ gia poi dopo prima oggi ieri domani sono e stato stata essere ha hanno ho avere 
 suo sua suoi sue loro questo questa questi queste quello quella ecco cosa cos chi nuovo nuova nuovi
 video foto live diretta ultime ultima notizie news anni anno ore giorni mesi tutti tutto molto ecc
 via sempre mai qui li la le lui lei noi voi ci vi si ne c l d s all dell nell sull un po
+gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre
+lunedi martedi mercoledi giovedi venerdi sabato domenica meteo previsioni previsione settimana weekend
+oggi stasera stanotte domani ultim ora aggiornamento aggiornamenti
 """).split())
 
 
@@ -311,7 +315,7 @@ def title_tokens(title: str) -> frozenset:
 
 
 class DSU:
-    MAX_GROUP = 40  # evita catene che fondono notizie diverse
+    MAX_GROUP = 25  # evita catene che fondono notizie diverse
 
     def __init__(self, n):
         self.p = list(range(n))
@@ -419,7 +423,7 @@ def _cap_terms(title: str) -> tuple[set, set]:
 
 
 def trending(items: list[dict], now: int) -> list[dict]:
-    recent = [it for it in items if now - it["d"] <= 12 * 3600]
+    recent = [it for it in items if now - it["d"] <= 12 * 3600 and not it.get("lo")]
     per_item = [(it, *_cap_terms(it["t"])) for it in recent]
     known = set().union(*(m for _, m, _ in per_item)) if per_item else set()
     srcs_by_term: dict[str, set] = defaultdict(set)
@@ -598,8 +602,14 @@ def parse_entries(task: dict, body: bytes, src_meta: dict, now: int, status: dic
         item["c"] = cat or FALLBACK_CAT
         if task.get("region"):
             item["r"] = task["region"]
+            item["lo"] = 1  # notizia locale: resta nella sezione della regione
+        item["_agg_region"] = bool(src_meta.get("aggregator") and task.get("region"))
         item["_srcname"] = src_name
         out.append(item)
+    if out and out[0]["_agg_region"]:
+        out = sorted(out, key=lambda x: -x["d"])[:REGIONAL_AGG_MAX]
+    for it in out:
+        it.pop("_agg_region", None)
     status["n"] = len(out)
     status["ok"] = len(out) > 0 or bool(fp.entries)
     if not out and not status["err"]:
@@ -627,9 +637,12 @@ def load_prev(prev: str | None) -> dict:
 def merge(items_new: list[dict], prev: dict, now: int) -> tuple[list[dict], dict]:
     sources = dict(prev.get("sources") or {})
     by_id: dict[str, dict] = {}
+    legacy = (prev.get("v") or 1) < 2  # i dati della versione 1 non distinguevano le notizie locali
     # 1) articoli precedenti ancora nella finestra
     for it in prev.get("items") or []:
         if now - it.get("d", 0) <= WINDOW_HOURS * 3600:
+            if legacy and it.get("r"):
+                it["lo"] = 1
             by_id[it["id"]] = it
     # 2) articoli nuovi: aggiornano titolo/sommario/immagine, conservano la data piu vecchia
     for it in items_new:
@@ -653,6 +666,8 @@ def merge(items_new: list[dict], prev: dict, now: int) -> tuple[list[dict], dict
             old["img"] = it["img"]
         if it.get("r") and not old.get("r"):
             old["r"] = it["r"]
+        if not it.get("lo"):
+            old.pop("lo", None)  # compare anche in un feed nazionale
         old["d"] = min(old["d"], it["d"]) if old.get("d") else it["d"]
     items = sorted(by_id.values(), key=lambda x: -x["d"])[:MAX_ITEMS]
     for it in items:
@@ -710,7 +725,7 @@ def main() -> int:
 
     os.makedirs(args.out, exist_ok=True)
     data = {
-        "v": 1,
+        "v": 2,
         "updated": now,
         "window": WINDOW_HOURS,
         "categories": CATEGORIES + [FALLBACK_CAT],
