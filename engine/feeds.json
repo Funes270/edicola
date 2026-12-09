@@ -1,0 +1,246 @@
+{
+  "_note": "Elenco delle fonti. Ogni fonte ha uno o più feed RSS/Atom. 'cat' forza la categoria (vuoto = classificazione automatica), 'region' assegna la regione. Le fonti 'aggregator' prendono il nome della testata da ogni articolo.",
+  "sources": [
+    {"id": "ansa", "name": "ANSA", "site": "https://www.ansa.it", "feeds": [
+      {"url": "https://www.ansa.it/sito/ansait_rss.xml"},
+      {"url": "https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml", "cat": "cronaca"},
+      {"url": "https://www.ansa.it/sito/notizie/politica/politica_rss.xml", "cat": "politica"},
+      {"url": "https://www.ansa.it/sito/notizie/economia/economia_rss.xml", "cat": "economia"},
+      {"url": "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml", "cat": "mondo"},
+      {"url": "https://www.ansa.it/sito/notizie/sport/sport_rss.xml", "cat": "sport"},
+      {"url": "https://www.ansa.it/sito/notizie/cultura/cultura_rss.xml", "cat": "cultura"},
+      {"url": "https://www.ansa.it/sito/notizie/tecnologia/tecnologia_rss.xml", "cat": "tecnologia"},
+      {"url": "https://www.ansa.it/canale_scienza/notizie/scienza_rss.xml", "cat": "scienza"},
+      {"url": "https://www.ansa.it/canale_saluteebenessere/notizie/saluteebenessere_rss.xml", "cat": "salute"},
+      {"url": "https://www.ansa.it/canale_motori/notizie/motori_rss.xml", "cat": "motori"},
+      {"url": "https://www.ansa.it/canale_ambiente/notizie/ambiente_rss.xml", "cat": "ambiente"},
+      {"url": "https://www.ansa.it/valledaosta/notizie/valledaosta_rss.xml", "region": "valle-d-aosta"},
+      {"url": "https://www.ansa.it/piemonte/notizie/piemonte_rss.xml", "region": "piemonte"},
+      {"url": "https://www.ansa.it/liguria/notizie/liguria_rss.xml", "region": "liguria"},
+      {"url": "https://www.ansa.it/lombardia/notizie/lombardia_rss.xml", "region": "lombardia"},
+      {"url": "https://www.ansa.it/trentino/notizie/trentino_rss.xml", "region": "trentino-alto-adige"},
+      {"url": "https://www.ansa.it/veneto/notizie/veneto_rss.xml", "region": "veneto"},
+      {"url": "https://www.ansa.it/friuliveneziagiulia/notizie/friuliveneziagiulia_rss.xml", "region": "friuli-venezia-giulia"},
+      {"url": "https://www.ansa.it/emiliaromagna/notizie/emiliaromagna_rss.xml", "region": "emilia-romagna"},
+      {"url": "https://www.ansa.it/toscana/notizie/toscana_rss.xml", "region": "toscana"},
+      {"url": "https://www.ansa.it/umbria/notizie/umbria_rss.xml", "region": "umbria"},
+      {"url": "https://www.ansa.it/marche/notizie/marche_rss.xml", "region": "marche"},
+      {"url": "https://www.ansa.it/lazio/notizie/lazio_rss.xml", "region": "lazio"},
+      {"url": "https://www.ansa.it/abruzzo/notizie/abruzzo_rss.xml", "region": "abruzzo"},
+      {"url": "https://www.ansa.it/molise/notizie/molise_rss.xml", "region": "molise"},
+      {"url": "https://www.ansa.it/campania/notizie/campania_rss.xml", "region": "campania"},
+      {"url": "https://www.ansa.it/puglia/notizie/puglia_rss.xml", "region": "puglia"},
+      {"url": "https://www.ansa.it/basilicata/notizie/basilicata_rss.xml", "region": "basilicata"},
+      {"url": "https://www.ansa.it/calabria/notizie/calabria_rss.xml", "region": "calabria"},
+      {"url": "https://www.ansa.it/sicilia/notizie/sicilia_rss.xml", "region": "sicilia"},
+      {"url": "https://www.ansa.it/sardegna/notizie/sardegna_rss.xml", "region": "sardegna"}
+    ]},
+    {"id": "repubblica", "name": "la Repubblica", "site": "https://www.repubblica.it", "feeds": [
+      {"url": "https://www.repubblica.it/rss/homepage/rss2.0.xml"},
+      {"url": "https://www.repubblica.it/rss/cronaca/rss2.0.xml", "cat": "cronaca"},
+      {"url": "https://www.repubblica.it/rss/politica/rss2.0.xml", "cat": "politica"},
+      {"url": "https://www.repubblica.it/rss/economia/rss2.0.xml", "cat": "economia"},
+      {"url": "https://www.repubblica.it/rss/esteri/rss2.0.xml", "cat": "mondo"},
+      {"url": "https://www.repubblica.it/rss/sport/rss2.0.xml", "cat": "sport"},
+      {"url": "https://www.repubblica.it/rss/tecnologia/rss2.0.xml", "cat": "tecnologia"},
+      {"url": "https://www.repubblica.it/rss/scienze/rss2.0.xml", "cat": "scienza"},
+      {"url": "https://www.repubblica.it/rss/salute/rss2.0.xml", "cat": "salute"},
+      {"url": "https://www.repubblica.it/rss/cultura/rss2.0.xml", "cat": "cultura"},
+      {"url": "https://www.repubblica.it/rss/spettacoli/rss2.0.xml", "cat": "spettacoli"}
+    ]},
+    {"id": "corriere", "name": "Corriere della Sera", "site": "https://www.corriere.it", "feeds": [
+      {"url": "https://xml2.corriereobjects.it/rss/homepage.xml"},
+      {"url": "https://xml2.corriereobjects.it/rss/cronache.xml", "cat": "cronaca"},
+      {"url": "https://xml2.corriereobjects.it/rss/politica.xml", "cat": "politica"},
+      {"url": "https://xml2.corriereobjects.it/rss/economia.xml", "cat": "economia"},
+      {"url": "https://xml2.corriereobjects.it/rss/esteri.xml", "cat": "mondo"},
+      {"url": "https://xml2.corriereobjects.it/rss/sport.xml", "cat": "sport"},
+      {"url": "https://xml2.corriereobjects.it/rss/tecnologia.xml", "cat": "tecnologia"},
+      {"url": "https://xml2.corriereobjects.it/rss/scienze.xml", "cat": "scienza"},
+      {"url": "https://xml2.corriereobjects.it/rss/salute.xml", "cat": "salute"},
+      {"url": "https://xml2.corriereobjects.it/rss/cultura.xml", "cat": "cultura"},
+      {"url": "https://xml2.corriereobjects.it/rss/spettacoli.xml", "cat": "spettacoli"},
+      {"url": "https://xml2.corriereobjects.it/rss/motori.xml", "cat": "motori"}
+    ]},
+    {"id": "sole24ore", "name": "Il Sole 24 Ore", "site": "https://www.ilsole24ore.com", "feeds": [
+      {"url": "https://www.ilsole24ore.com/rss/italia.xml"},
+      {"url": "https://www.ilsole24ore.com/rss/mondo.xml", "cat": "mondo"},
+      {"url": "https://www.ilsole24ore.com/rss/economia.xml", "cat": "economia"},
+      {"url": "https://www.ilsole24ore.com/rss/finanza.xml", "cat": "economia"},
+      {"url": "https://www.ilsole24ore.com/rss/tecnologia.xml", "cat": "tecnologia"},
+      {"url": "https://www.ilsole24ore.com/rss/cultura.xml", "cat": "cultura"}
+    ]},
+    {"id": "ilpost", "name": "Il Post", "site": "https://www.ilpost.it", "feeds": [
+      {"url": "https://www.ilpost.it/feed/"},
+      {"url": "https://www.ilpost.it/italia/feed/"},
+      {"url": "https://www.ilpost.it/mondo/feed/", "cat": "mondo"},
+      {"url": "https://www.ilpost.it/politica/feed/", "cat": "politica"},
+      {"url": "https://www.ilpost.it/economia/feed/", "cat": "economia"},
+      {"url": "https://www.ilpost.it/tecnologia/feed/", "cat": "tecnologia"},
+      {"url": "https://www.ilpost.it/scienza/feed/", "cat": "scienza"},
+      {"url": "https://www.ilpost.it/cultura/feed/", "cat": "cultura"},
+      {"url": "https://www.ilpost.it/sport/feed/", "cat": "sport"}
+    ]},
+    {"id": "skytg24", "name": "Sky TG24", "site": "https://tg24.sky.it", "feeds": [
+      {"url": "https://tg24.sky.it/rss/tg24.xml"},
+      {"url": "https://tg24.sky.it/rss/tg24_cronaca.xml", "cat": "cronaca"},
+      {"url": "https://tg24.sky.it/rss/tg24_politica.xml", "cat": "politica"},
+      {"url": "https://tg24.sky.it/rss/tg24_economia.xml", "cat": "economia"},
+      {"url": "https://tg24.sky.it/rss/tg24_mondo.xml", "cat": "mondo"},
+      {"url": "https://tg24.sky.it/rss/tg24_tecnologia.xml", "cat": "tecnologia"},
+      {"url": "https://tg24.sky.it/rss/tg24_spettacolo.xml", "cat": "spettacoli"},
+      {"url": "https://tg24.sky.it/rss/tg24_ambiente.xml", "cat": "ambiente"}
+    ]},
+    {"id": "rainews", "name": "RaiNews", "site": "https://www.rainews.it", "feeds": [
+      {"url": "https://www.rainews.it/rss/tutti"},
+      {"url": "https://www.rainews.it/rss/cronaca", "cat": "cronaca"},
+      {"url": "https://www.rainews.it/rss/politica", "cat": "politica"},
+      {"url": "https://www.rainews.it/rss/economia", "cat": "economia"},
+      {"url": "https://www.rainews.it/rss/esteri", "cat": "mondo"},
+      {"url": "https://www.rainews.it/rss/scienza-e-tecnologia", "cat": "scienza"},
+      {"url": "https://www.rainews.it/rss/cultura", "cat": "cultura"},
+      {"url": "https://www.rainews.it/rss/ambiente", "cat": "ambiente"}
+    ]},
+    {"id": "tgcom24", "name": "TGCom24", "site": "https://www.tgcom24.mediaset.it", "feeds": [
+      {"url": "https://www.tgcom24.mediaset.it/rss/homepage.xml"},
+      {"url": "https://www.tgcom24.mediaset.it/rss/cronaca.xml", "cat": "cronaca"},
+      {"url": "https://www.tgcom24.mediaset.it/rss/politica.xml", "cat": "politica"},
+      {"url": "https://www.tgcom24.mediaset.it/rss/economia.xml", "cat": "economia"},
+      {"url": "https://www.tgcom24.mediaset.it/rss/mondo.xml", "cat": "mondo"},
+      {"url": "https://www.tgcom24.mediaset.it/rss/spettacolo.xml", "cat": "spettacoli"},
+      {"url": "https://www.tgcom24.mediaset.it/rss/tech.xml", "cat": "tecnologia"},
+      {"url": "https://www.tgcom24.mediaset.it/rss/salute.xml", "cat": "salute"}
+    ]},
+    {"id": "agi", "name": "AGI", "site": "https://www.agi.it", "feeds": [
+      {"url": "https://www.agi.it/cronaca/rss", "cat": "cronaca"},
+      {"url": "https://www.agi.it/politica/rss", "cat": "politica"},
+      {"url": "https://www.agi.it/economia/rss", "cat": "economia"},
+      {"url": "https://www.agi.it/estero/rss", "cat": "mondo"},
+      {"url": "https://www.agi.it/innovazione/rss", "cat": "tecnologia"},
+      {"url": "https://www.agi.it/cultura/rss", "cat": "cultura"},
+      {"url": "https://www.agi.it/sport/rss", "cat": "sport"},
+      {"url": "https://www.agi.it/salute/rss", "cat": "salute"}
+    ]},
+    {"id": "fattoquotidiano", "name": "Il Fatto Quotidiano", "site": "https://www.ilfattoquotidiano.it", "feeds": [
+      {"url": "https://www.ilfattoquotidiano.it/feed/"}
+    ]},
+    {"id": "fanpage", "name": "Fanpage", "site": "https://www.fanpage.it", "feeds": [
+      {"url": "https://www.fanpage.it/feed/"}
+    ]},
+    {"id": "open", "name": "Open", "site": "https://www.open.online", "feeds": [
+      {"url": "https://www.open.online/feed/"}
+    ]},
+    {"id": "today", "name": "Today", "site": "https://www.today.it", "feeds": [
+      {"url": "https://www.today.it/rss"}
+    ]},
+    {"id": "internazionale", "name": "Internazionale", "site": "https://www.internazionale.it", "feeds": [
+      {"url": "https://www.internazionale.it/sitemaps/rss.xml"}
+    ]},
+    {"id": "avvenire", "name": "Avvenire", "site": "https://www.avvenire.it", "feeds": [
+      {"url": "https://www.avvenire.it/rss"}
+    ]},
+    {"id": "ilgiornale", "name": "il Giornale", "site": "https://www.ilgiornale.it", "feeds": [
+      {"url": "https://www.ilgiornale.it/feed.xml"}
+    ]},
+    {"id": "libero", "name": "Libero", "site": "https://www.liberoquotidiano.it", "feeds": [
+      {"url": "https://www.liberoquotidiano.it/rss.xml"}
+    ]},
+    {"id": "messaggero", "name": "Il Messaggero", "site": "https://www.ilmessaggero.it", "feeds": [
+      {"url": "https://www.ilmessaggero.it/rss/home.xml"}
+    ]},
+    {"id": "mattino", "name": "Il Mattino", "site": "https://www.ilmattino.it", "feeds": [
+      {"url": "https://www.ilmattino.it/rss/home.xml"}
+    ]},
+    {"id": "gazzettino", "name": "Il Gazzettino", "site": "https://www.ilgazzettino.it", "feeds": [
+      {"url": "https://www.ilgazzettino.it/rss/home.xml"}
+    ]},
+    {"id": "lastampa", "name": "La Stampa", "site": "https://www.lastampa.it", "feeds": [
+      {"url": "https://www.lastampa.it/rss/homepage/rss2.0.xml"}
+    ]},
+    {"id": "domani", "name": "Domani", "site": "https://www.editorialedomani.it", "feeds": [
+      {"url": "https://www.editorialedomani.it/rss"}
+    ]},
+    {"id": "manifesto", "name": "il manifesto", "site": "https://ilmanifesto.it", "feeds": [
+      {"url": "https://ilmanifesto.it/feed"}
+    ]},
+    {"id": "euronews", "name": "Euronews", "site": "https://it.euronews.com", "feeds": [
+      {"url": "https://it.euronews.com/rss"}
+    ]},
+    {"id": "wired", "name": "Wired Italia", "site": "https://www.wired.it", "feeds": [
+      {"url": "https://www.wired.it/feed/rss", "cat": "tecnologia"}
+    ]},
+    {"id": "hdblog", "name": "HDblog", "site": "https://www.hdblog.it", "feeds": [
+      {"url": "https://www.hdblog.it/feed/", "cat": "tecnologia"}
+    ]},
+    {"id": "puntoinformatico", "name": "Punto Informatico", "site": "https://www.punto-informatico.it", "feeds": [
+      {"url": "https://www.punto-informatico.it/feed/", "cat": "tecnologia"}
+    ]},
+    {"id": "tomshw", "name": "Tom's Hardware", "site": "https://www.tomshw.it", "feeds": [
+      {"url": "https://www.tomshw.it/feed", "cat": "tecnologia"}
+    ]},
+    {"id": "focus", "name": "Focus", "site": "https://www.focus.it", "feeds": [
+      {"url": "https://www.focus.it/rss", "cat": "scienza"}
+    ]},
+    {"id": "lescienze", "name": "Le Scienze", "site": "https://www.lescienze.it", "feeds": [
+      {"url": "https://www.lescienze.it/rss/all/rss2.0.xml", "cat": "scienza"}
+    ]},
+    {"id": "gazzetta", "name": "La Gazzetta dello Sport", "site": "https://www.gazzetta.it", "feeds": [
+      {"url": "https://www.gazzetta.it/rss/home.xml", "cat": "sport"}
+    ]},
+    {"id": "corrieredellosport", "name": "Corriere dello Sport", "site": "https://www.corrieredellosport.it", "feeds": [
+      {"url": "https://www.corrieredellosport.it/rss", "cat": "sport"}
+    ]},
+    {"id": "tuttosport", "name": "Tuttosport", "site": "https://www.tuttosport.com", "feeds": [
+      {"url": "https://www.tuttosport.com/rss", "cat": "sport"}
+    ]},
+    {"id": "motor1", "name": "Motor1", "site": "https://it.motor1.com", "feeds": [
+      {"url": "https://it.motor1.com/rss/news/all/", "cat": "motori"}
+    ]},
+    {"id": "moneyit", "name": "Money.it", "site": "https://www.money.it", "feeds": [
+      {"url": "https://www.money.it/spip.php?page=backend", "cat": "economia"}
+    ]},
+    {"id": "rollingstone", "name": "Rolling Stone Italia", "site": "https://www.rollingstone.it", "feeds": [
+      {"url": "https://www.rollingstone.it/feed/", "cat": "spettacoli"}
+    ]},
+    {"id": "comingsoon", "name": "ComingSoon", "site": "https://www.comingsoon.it", "feeds": [
+      {"url": "https://www.comingsoon.it/rss/news/", "cat": "spettacoli"}
+    ]},
+    {"id": "lifegate", "name": "LifeGate", "site": "https://www.lifegate.it", "feeds": [
+      {"url": "https://www.lifegate.it/feed", "cat": "ambiente"}
+    ]},
+    {"id": "rinnovabili", "name": "Rinnovabili.it", "site": "https://www.rinnovabili.it", "feeds": [
+      {"url": "https://www.rinnovabili.it/feed/", "cat": "ambiente"}
+    ]},
+    {"id": "gnews", "name": "Google News", "site": "https://news.google.com", "aggregator": true, "feeds": [
+      {"url": "https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it"},
+      {"url": "https://news.google.com/rss/headlines/section/topic/NATION?hl=it&gl=IT&ceid=IT:it"},
+      {"url": "https://news.google.com/rss/headlines/section/topic/WORLD?hl=it&gl=IT&ceid=IT:it", "cat": "mondo"},
+      {"url": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=it&gl=IT&ceid=IT:it", "cat": "economia"},
+      {"url": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=it&gl=IT&ceid=IT:it", "cat": "tecnologia"},
+      {"url": "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=it&gl=IT&ceid=IT:it", "cat": "scienza"},
+      {"url": "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=it&gl=IT&ceid=IT:it", "cat": "salute"},
+      {"url": "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=it&gl=IT&ceid=IT:it", "cat": "sport"},
+      {"url": "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=it&gl=IT&ceid=IT:it", "cat": "spettacoli"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Valle%20d'Aosta?hl=it&gl=IT&ceid=IT:it", "region": "valle-d-aosta"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Piemonte?hl=it&gl=IT&ceid=IT:it", "region": "piemonte"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Liguria?hl=it&gl=IT&ceid=IT:it", "region": "liguria"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Lombardia?hl=it&gl=IT&ceid=IT:it", "region": "lombardia"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Trentino-Alto%20Adige?hl=it&gl=IT&ceid=IT:it", "region": "trentino-alto-adige"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Veneto?hl=it&gl=IT&ceid=IT:it", "region": "veneto"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Friuli-Venezia%20Giulia?hl=it&gl=IT&ceid=IT:it", "region": "friuli-venezia-giulia"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Emilia-Romagna?hl=it&gl=IT&ceid=IT:it", "region": "emilia-romagna"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Toscana?hl=it&gl=IT&ceid=IT:it", "region": "toscana"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Umbria?hl=it&gl=IT&ceid=IT:it", "region": "umbria"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Marche?hl=it&gl=IT&ceid=IT:it", "region": "marche"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Lazio?hl=it&gl=IT&ceid=IT:it", "region": "lazio"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Abruzzo?hl=it&gl=IT&ceid=IT:it", "region": "abruzzo"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Molise?hl=it&gl=IT&ceid=IT:it", "region": "molise"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Campania?hl=it&gl=IT&ceid=IT:it", "region": "campania"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Puglia?hl=it&gl=IT&ceid=IT:it", "region": "puglia"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Basilicata?hl=it&gl=IT&ceid=IT:it", "region": "basilicata"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Calabria?hl=it&gl=IT&ceid=IT:it", "region": "calabria"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Sicilia?hl=it&gl=IT&ceid=IT:it", "region": "sicilia"},
+      {"url": "https://news.google.com/rss/headlines/section/geo/Sardegna?hl=it&gl=IT&ceid=IT:it", "region": "sardegna"}
+    ]}
+  ]
+}
