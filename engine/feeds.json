@@ -43,7 +43,6 @@
       {"url": "https://www.repubblica.it/rss/politica/rss2.0.xml", "cat": "politica"},
       {"url": "https://www.repubblica.it/rss/economia/rss2.0.xml", "cat": "economia"},
       {"url": "https://www.repubblica.it/rss/esteri/rss2.0.xml", "cat": "mondo"},
-      {"url": "https://www.repubblica.it/rss/sport/rss2.0.xml", "cat": "sport"},
       {"url": "https://www.repubblica.it/rss/tecnologia/rss2.0.xml", "cat": "tecnologia"},
       {"url": "https://www.repubblica.it/rss/scienze/rss2.0.xml", "cat": "scienza"},
       {"url": "https://www.repubblica.it/rss/salute/rss2.0.xml", "cat": "salute"},
@@ -73,7 +72,6 @@
       {"url": "https://www.ilsole24ore.com/rss/cultura.xml", "cat": "cultura"}
     ]},
     {"id": "ilpost", "name": "Il Post", "site": "https://www.ilpost.it", "feeds": [
-      {"url": "https://www.ilpost.it/feed/"},
       {"url": "https://www.ilpost.it/italia/feed/"},
       {"url": "https://www.ilpost.it/mondo/feed/", "cat": "mondo"},
       {"url": "https://www.ilpost.it/politica/feed/", "cat": "politica"},
@@ -123,9 +121,6 @@
     {"id": "fattoquotidiano", "name": "Il Fatto Quotidiano", "site": "https://www.ilfattoquotidiano.it", "feeds": [
       {"url": "https://www.ilfattoquotidiano.it/feed/"}
     ]},
-    {"id": "fanpage", "name": "Fanpage", "site": "https://www.fanpage.it", "feeds": [
-      {"url": "https://www.fanpage.it/feed/"}
-    ]},
     {"id": "open", "name": "Open", "site": "https://www.open.online", "feeds": [
       {"url": "https://www.open.online/feed/"}
     ]},
@@ -152,9 +147,6 @@
     ]},
     {"id": "manifesto", "name": "il manifesto", "site": "https://ilmanifesto.it", "feeds": [
       {"url": "https://ilmanifesto.it/feed"}
-    ]},
-    {"id": "euronews", "name": "Euronews", "site": "https://it.euronews.com", "feeds": [
-      {"url": "https://it.euronews.com/rss"}
     ]},
     {"id": "wired", "name": "Wired Italia", "site": "https://www.wired.it", "feeds": [
       {"url": "https://www.wired.it/feed/rss", "cat": "tecnologia"}
@@ -203,26 +195,26 @@
       {"url": "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=it&gl=IT&ceid=IT:it", "cat": "salute"},
       {"url": "https://news.google.com/rss/headlines/section/topic/SPORTS?hl=it&gl=IT&ceid=IT:it", "cat": "sport"},
       {"url": "https://news.google.com/rss/headlines/section/topic/ENTERTAINMENT?hl=it&gl=IT&ceid=IT:it", "cat": "spettacoli"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Valle%20d'Aosta?hl=it&gl=IT&ceid=IT:it", "region": "valle-d-aosta"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Piemonte?hl=it&gl=IT&ceid=IT:it", "region": "piemonte"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Liguria?hl=it&gl=IT&ceid=IT:it", "region": "liguria"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Lombardia?hl=it&gl=IT&ceid=IT:it", "region": "lombardia"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Trentino-Alto%20Adige?hl=it&gl=IT&ceid=IT:it", "region": "trentino-alto-adige"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Veneto?hl=it&gl=IT&ceid=IT:it", "region": "veneto"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Friuli-Venezia%20Giulia?hl=it&gl=IT&ceid=IT:it", "region": "friuli-venezia-giulia"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Emilia-Romagna?hl=it&gl=IT&ceid=IT:it", "region": "emilia-romagna"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Toscana?hl=it&gl=IT&ceid=IT:it", "region": "toscana"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Umbria?hl=it&gl=IT&ceid=IT:it", "region": "umbria"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Marche?hl=it&gl=IT&ceid=IT:it", "region": "marche"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Lazio?hl=it&gl=IT&ceid=IT:it", "region": "lazio"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Abruzzo?hl=it&gl=IT&ceid=IT:it", "region": "abruzzo"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Molise?hl=it&gl=IT&ceid=IT:it", "region": "molise"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Campania?hl=it&gl=IT&ceid=IT:it", "region": "campania"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Puglia?hl=it&gl=IT&ceid=IT:it", "region": "puglia"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Basilicata?hl=it&gl=IT&ceid=IT:it", "region": "basilicata"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Calabria?hl=it&gl=IT&ceid=IT:it", "region": "calabria"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Sicilia?hl=it&gl=IT&ceid=IT:it", "region": "sicilia"},
-      {"url": "https://news.google.com/rss/headlines/section/geo/Sardegna?hl=it&gl=IT&ceid=IT:it", "region": "sardegna"}
+      {"url": "https://news.google.com/rss/search?q=%22Valle%20d%27Aosta%22%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "valle-d-aosta"},
+      {"url": "https://news.google.com/rss/search?q=Piemonte%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "piemonte"},
+      {"url": "https://news.google.com/rss/search?q=Liguria%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "liguria"},
+      {"url": "https://news.google.com/rss/search?q=Lombardia%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "lombardia"},
+      {"url": "https://news.google.com/rss/search?q=Trentino%20OR%20%22Alto%20Adige%22%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "trentino-alto-adige"},
+      {"url": "https://news.google.com/rss/search?q=Veneto%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "veneto"},
+      {"url": "https://news.google.com/rss/search?q=Friuli%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "friuli-venezia-giulia"},
+      {"url": "https://news.google.com/rss/search?q=%22Emilia-Romagna%22%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "emilia-romagna"},
+      {"url": "https://news.google.com/rss/search?q=Toscana%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "toscana"},
+      {"url": "https://news.google.com/rss/search?q=Umbria%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "umbria"},
+      {"url": "https://news.google.com/rss/search?q=Marche%20-Marchesi%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "marche"},
+      {"url": "https://news.google.com/rss/search?q=%22Regione%20Lazio%22%20OR%20Roma%20-calcio%20-biancocelesti%20-giallorossi%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "lazio"},
+      {"url": "https://news.google.com/rss/search?q=Abruzzo%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "abruzzo"},
+      {"url": "https://news.google.com/rss/search?q=Molise%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "molise"},
+      {"url": "https://news.google.com/rss/search?q=Campania%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "campania"},
+      {"url": "https://news.google.com/rss/search?q=Puglia%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "puglia"},
+      {"url": "https://news.google.com/rss/search?q=Basilicata%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "basilicata"},
+      {"url": "https://news.google.com/rss/search?q=Calabria%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "calabria"},
+      {"url": "https://news.google.com/rss/search?q=Sicilia%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "sicilia"},
+      {"url": "https://news.google.com/rss/search?q=Sardegna%20when%3A2d&hl=it&gl=IT&ceid=IT:it", "region": "sardegna"}
     ]}
   ]
 }

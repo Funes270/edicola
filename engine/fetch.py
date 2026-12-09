@@ -738,6 +738,18 @@ def main() -> int:
     for s in statuses:
         if not s["ok"]:
             print(f"  ✗ {s['src']:<18} {s['err']:<28} {s['url']}")
+    size_kb = os.path.getsize(os.path.join(args.out, "news.json")) // 1024
+    with_img = sum(1 for i in items if i.get("img"))
+    with_sum = sum(1 for i in items if i.get("s"))
+    print(f"news.json: {size_kb} KB - con immagine {with_img} - con sommario {with_sum} - fonti {len(sources)}")
+    groups = Counter(i["k"] for i in items)
+    print("Gruppi piu grandi:")
+    for k, n in groups.most_common(4):
+        members = [i for i in items if i["k"] == k]
+        print(f"  [{n}] " + " | ".join(f"{m['src']}: {m['t'][:70]}" for m in members[:4]))
+    print("Esempi:")
+    for it in items[:3]:
+        print("  " + json.dumps(it, ensure_ascii=False)[:400])
     by_cat = Counter(i["c"] for i in items)
     print("Categorie:", ", ".join(f"{k} {v}" for k, v in by_cat.most_common()))
     print("Temi:", ", ".join(f"{t['t']} ({t['n']})" for t in trend))
