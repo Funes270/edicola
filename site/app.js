@@ -130,19 +130,34 @@ const ago = ts => { const r = rel(ts); return r === 'adesso' ? 'adesso' : r; };
 /* ------------------------------------------------------------------ filtri */
 const srcName = id => (D && D.sources[id] && D.sources[id].n) || (id || '').replace(/^gn-/, '');
 const nameOf = it => (D && D.sources[it.src] && D.sources[it.src].n) || it.sn || String(it.src || '').replace(/^gn-/, '');
+/* Parole di un argomento, separate da virgole.
+   - "frase tra virgolette": frase esatta
+   - piu parole senza virgolette (calcio catania): tutte presenti, in qualsiasi ordine
+   - parole lunghe trovano anche le varianti (mistero -> misteri, misterioso)
+   - parola* : tutte le parole che iniziano cosi */
 function parseTerms(str) {
   return String(str || '').split(',').map(x => x.trim()).filter(Boolean).map(x => {
+    const quoted = /^".*"$/.test(x);
     const pre = x.endsWith('*');
     const n = norm(x.replace(/\*+$/, ''));
-    return n ? { n, pre } : null;
+    if (!n) return null;
+    const words = n.split(' ');
+    if (quoted || (words.length > 1 && words.some(w => w.length < 3 || /^\d+$/.test(w)))) return { phrase: n, pre };
+    return { words: words.map((w, i) => ({ w, pre: pre && i === words.length - 1 })) };
   }).filter(Boolean);
 }
-const hit = (txt, t) => t.pre ? txt.includes(' ' + t.n) : txt.includes(' ' + t.n + ' ');
+const wordHit = (txt, w, pre) => {
+  if (pre) return txt.includes(' ' + w);
+  if (w.length >= 6 && /[aeiou]$/.test(w)) return txt.includes(' ' + w.slice(0, -1));
+  return txt.includes(' ' + w + ' ');
+};
+const hit = (txt, t) => t.phrase ? (t.pre ? txt.includes(' ' + t.phrase) : txt.includes(' ' + t.phrase + ' '))
+  : t.words.every(x => wordHit(txt, x.w, x.pre));
 function topicFn(tp) {
   const key = tp.id + '|' + tp.terms + '|' + tp.exclude + '|' + tp.cat;
   if (topicCache.has(key)) return topicCache.get(key);
   const inc = parseTerms(tp.terms), exc = parseTerms(tp.exclude);
-  const fn = it => (!tp.cat || it.c === tp.cat) && inc.some(t => hit(it._n, t)) && !exc.some(t => hit(it._n, t));
+  const fn = it => (!tp.cat || it.c === tp.cat || it.c === 'attualita') && inc.some(t => hit(it._n, t)) && !exc.some(t => hit(it._n, t));
   topicCache.set(key, fn);
   return fn;
 }
@@ -343,6 +358,7 @@ let lastViewKey = 'per-te';
 const currentKeyFromStack = () => lastViewKey;
 
 /* ------------------------------------------------------------------ viste */
+const gnUrl = tp => 'https://news.google.com/search?hl=it&gl=IT&ceid=IT:it&q=' + encodeURIComponent(parseTerms(tp.terms).map(t => t.phrase ? '"' + t.phrase + '"' : t.words.map(x => x.w).join(' ')).join(' OR '));
 function viewInfo(key) {
   if (key === 'per-te') return { title: 'Per te', filter: perTeFn(), list: true, tags: true };
   if (key === 'prima') return { title: 'Prima pagina', front: true };
@@ -379,7 +395,7 @@ function renderView(key) {
   toolbar.querySelector('.count').textContent = list.length === 1 ? '1 notizia' : list.length + ' notizie';
   let head = '';
   if (key === 'ultime') head = trendInline();
-  if (V.topic) head = `<div class="banner">${icon('hash')}<span>Parole: ${esc(V.topic.terms)}${V.topic.exclude ? ` — esclude: ${esc(V.topic.exclude)}` : ''}${V.topic.cat ? ` — solo ${esc(CATS[V.topic.cat].n)}` : ''}</span><span class="sp" style="flex:1"></span><button class="btn sm ghost" data-act="edit-topic" data-tid="${esc(V.topic.id)}">Modifica</button></div>`;
+  if (V.topic) head = `<div class="banner">${icon('hash')}<span>Parole: ${esc(V.topic.terms)}${V.topic.exclude ? ` — esclude: ${esc(V.topic.exclude)}` : ''}${V.topic.cat ? ` — solo ${esc(CATS[V.topic.cat].n)}` : ''}</span><span class="sp" style="flex:1"></span><a class="btn sm ghost" href="${gnUrl(V.topic)}" target="_blank" rel="noopener noreferrer">Google News</a><button class="btn sm ghost" data-act="edit-topic" data-tid="${esc(V.topic.id)}">Modifica</button></div>`;
   if (!list.length) { view.innerHTML = head + emptyFor(key, V); return; }
   view.innerHTML = head + '<div class="list" id="list"></div><div class="sentinel" id="sent"></div>';
   listState = { list, shown: 0, tags: V.tags };
@@ -413,7 +429,7 @@ function emptyFor(key, V) {
   const wider = S.win < 72 ? `<button class="btn primary" data-act="win" data-v="72">Mostra gli ultimi 3 giorni</button>` : '';
   const unread = S.hideRead ? `<button class="btn" data-act="show-read">Mostra anche i già letti</button>` : '';
   const what = V.topic ? `su «${esc(V.topic.name)}»` : 'qui';
-  return `<div class="empty"><h2>Nessuna notizia ${what}</h2><p>${S.win < 72 ? `Nelle ultime ${S.win} ore non c'è niente di nuovo.` : 'Negli ultimi 3 giorni non è uscito niente.'}${V.topic ? ' Prova ad aggiungere altre parole all\'argomento.' : ''}</p><div class="btns" style="justify-content:center">${wider}${unread}${V.topic ? `<button class="btn" data-act="edit-topic" data-tid="${esc(V.topic.id)}">Modifica argomento</button>` : ''}</div></div>`;
+  return `<div class="empty"><h2>Nessuna notizia ${what}</h2><p>${S.win < 72 ? `Nelle ultime ${S.win} ore non c'è niente di nuovo.` : 'Negli ultimi 3 giorni non è uscito niente.'}${V.topic ? ' Prova ad aggiungere altre parole all\'argomento.' : ''}</p><div class="btns" style="justify-content:center">${wider}${unread}${V.topic ? `<button class="btn" data-act="edit-topic" data-tid="${esc(V.topic.id)}">Modifica argomento</button><a class="btn" href="${gnUrl(V.topic)}" target="_blank" rel="noopener noreferrer">Cerca su Google News</a>` : ''}</div></div>`;
 }
 const skeleton = () => '<div class="sk"><i></i><i></i><i></i></div>'.repeat(4);
 function regionPicker() {
@@ -761,7 +777,7 @@ function topicForm(tp, prefill) {
   modal(`<h2>${isNew ? 'Nuovo argomento' : 'Modifica argomento'}</h2><p>Edicola raccoglie ogni notizia che contiene almeno una delle parole.</p>
 <form id="tform">
 <label class="field"><span>Nome</span><input type="text" name="name" value="${esc(tp.name)}" required maxlength="40" placeholder="Es. Juventus, Intelligenza artificiale"></label>
-<label class="field"><span>Parole da cercare</span><input type="text" name="terms" value="${esc(tp.terms)}" required placeholder="Es. juventus, juve, bianconeri"><small>Separale con una virgola. Una frase vale intera («serie a»). Con l'asterisco trovi le parole che iniziano così: vaccin* trova vaccino, vaccini, vaccinazione.</small></label>
+<label class="field"><span>Parole da cercare</span><input type="text" name="terms" value="${esc(tp.terms)}" required placeholder="Es. juventus, juve, bianconeri"><small>Separale con una virgola. Più parole insieme («calcio catania») devono comparire tutte; tra virgolette valgono come frase esatta. Le parole lunghe trovano anche le varianti (mistero trova misteri, misterioso). Con l'asterisco trovi le parole che iniziano così: vaccin* trova vaccino, vaccini, vaccinazione.</small></label>
 <label class="field"><span>Escludi le notizie con</span><input type="text" name="exclude" value="${esc(tp.exclude)}" placeholder="Facoltativo, es. women, primavera"></label>
 <label class="field"><span>Solo nella categoria</span><select name="cat"><option value="">Tutte le categorie</option>${CAT_ORDER.map(c => `<option value="${c}"${tp.cat === c ? ' selected' : ''}>${CATS[c].n}</option>`).join('')}</select></label>
 <label class="toggle" style="font-size:15px"><input type="checkbox" name="inFeed"${tp.inFeed !== false ? ' checked' : ''}>Mostra anche in «Per te»</label>

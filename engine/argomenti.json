@@ -1,0 +1,124 @@
+{
+ "_note": "Ricerche su Google News per gli argomenti: ogni voce porta fino a 40 notizie degli ultimi 3 giorni. 'q' usa la sintassi di Google News (virgolette per le frasi, OR, -parola). 'cat' assegna la categoria. Aggiungi qui gli argomenti di nicchia che i feed generali coprono poco.",
+ "argomenti": [
+  {
+   "q": "Catania calcio OR \"Catania FC\" OR rossazzurri",
+   "cat": "sport"
+  },
+  {
+   "q": "mistero OR misteri OR misterioso OR misteriosa"
+  },
+  {
+   "q": "\"intelligenza artificiale\""
+  },
+  {
+   "q": "Juventus",
+   "cat": "sport"
+  },
+  {
+   "q": "Inter nerazzurri",
+   "cat": "sport"
+  },
+  {
+   "q": "Milan rossoneri",
+   "cat": "sport"
+  },
+  {
+   "q": "Napoli calcio",
+   "cat": "sport"
+  },
+  {
+   "q": "Roma giallorossi",
+   "cat": "sport"
+  },
+  {
+   "q": "\"Serie B\"",
+   "cat": "sport"
+  },
+  {
+   "q": "\"Serie C\"",
+   "cat": "sport"
+  },
+  {
+   "q": "Sinner OR tennis",
+   "cat": "sport"
+  },
+  {
+   "q": "\"Formula 1\"",
+   "cat": "sport"
+  },
+  {
+   "q": "MotoGP",
+   "cat": "sport"
+  },
+  {
+   "q": "Borsa \"Piazza Affari\" OR spread",
+   "cat": "economia"
+  },
+  {
+   "q": "pensioni INPS",
+   "cat": "economia"
+  },
+  {
+   "q": "mutui affitti",
+   "cat": "economia"
+  },
+  {
+   "q": "Ucraina Russia",
+   "cat": "mondo"
+  },
+  {
+   "q": "Gaza Israele",
+   "cat": "mondo"
+  },
+  {
+   "q": "clima OR siccità OR ghiacciai",
+   "cat": "ambiente"
+  },
+  {
+   "q": "meteo maltempo allerta"
+  },
+  {
+   "q": "spazio NASA OR ESA OR astronauti",
+   "cat": "scienza"
+  },
+  {
+   "q": "videogiochi",
+   "cat": "tecnologia"
+  },
+  {
+   "q": "smartphone",
+   "cat": "tecnologia"
+  },
+  {
+   "q": "cinema film uscite",
+   "cat": "spettacoli"
+  },
+  {
+   "q": "musica concerti album",
+   "cat": "spettacoli"
+  },
+  {
+   "q": "libri romanzo",
+   "cat": "cultura"
+  },
+  {
+   "q": "scuola studenti",
+   "cat": ""
+  },
+  {
+   "q": "treni sciopero trasporti"
+  },
+  {
+   "q": "mafia OR camorra OR ndrangheta",
+   "cat": "cronaca"
+  },
+  {
+   "q": "Papa Vaticano"
+  },
+  {
+   "q": "\"auto elettriche\"",
+   "cat": "motori"
+  }
+ ]
+}

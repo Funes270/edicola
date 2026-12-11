@@ -603,7 +603,9 @@ def parse_entries(task: dict, body: bytes, src_meta: dict, now: int, status: dic
         if task.get("region"):
             item["r"] = task["region"]
             item["lo"] = 1  # notizia locale: resta nella sezione della regione
-        item["_agg_region"] = bool(src_meta.get("aggregator") and task.get("region"))
+        if task.get("topic"):
+            item["lo"] = 1  # dalla ricerca di un argomento: compare nell'argomento e nella ricerca, non nelle sezioni generali
+        item["_agg_region"] = bool(src_meta.get("aggregator") and (task.get("region") or task.get("topic")))
         item["_srcname"] = src_name
         out.append(item)
     if out and out[0]["_agg_region"]:
@@ -681,6 +683,28 @@ def merge(items_new: list[dict], prev: dict, now: int) -> tuple[list[dict], dict
     return items, sources
 
 
+def topic_tasks(path: str) -> list[dict]:
+    """Ricerche di Google News per gli argomenti di engine/argomenti.json: portano notizie
+    anche su temi di nicchia che i feed generali non coprono."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except (OSError, ValueError):
+        return []
+    out = []
+    for a in cfg.get("argomenti", []):
+        q = (a.get("q") or "").strip()
+        if not q:
+            continue
+        url = ("https://news.google.com/rss/search?q=" + requests.utils.quote(q + " when:3d")
+               + "&hl=it&gl=IT&ceid=IT:it")
+        t = {"url": url, "src": "gnews", "topic": True}
+        if a.get("cat"):
+            t["cat"] = a["cat"]
+        out.append(t)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(HERE, "..", "site", "data"))
@@ -694,6 +718,7 @@ def main() -> int:
     src_meta = {s["id"]: s for s in cfg["sources"]}
     register_outlets(cfg["sources"])
     tasks = [dict(fd, src=s["id"]) for s in cfg["sources"] for fd in s["feeds"]]
+    tasks += topic_tasks(os.path.join(HERE, "argomenti.json"))
     prepare_hosts(tasks)
     # i feed di Google News per ultimi, cosi la loro coda lenta non trattiene gli altri
     tasks.sort(key=lambda t: "news.google.com" in t["url"])

@@ -38,6 +38,8 @@ Il motore legge anche il `news.json` già pubblicato, così ogni notizia resta i
 
 ## Modifiche frequenti
 
+- **Argomenti di nicchia**: in `engine/argomenti.json` ogni voce è una ricerca su Google News fatta a ogni giro (fino a 40 notizie degli ultimi 3 giorni). Queste notizie compaiono negli argomenti e nella ricerca, non nelle sezioni generali. Aggiungi qui i temi che i feed generali coprono poco.
+
 - **Aggiungere una testata**: aggiungi una voce in `engine/feeds.json` con `id`, `name`, `site` e uno o più `feeds`. Con `"cat"` forzi la categoria di un feed di sezione, con `"region"` lo assegni a una regione.
 - **Ritmo degli aggiornamenti**: ogni giro, finito il lavoro, prenota il successivo, che parte circa 20 minuti dopo. Le esecuzioni pianificate di GitHub non sono puntuali (a volte saltano per ore), quindi la pianificazione oraria serve solo a far ripartire la catena se si interrompe. Per far aspettare il giro prenotato senza tenere occupata una macchina di GitHub: *Settings → Environments → ritmo → Wait timer: 18*. Senza questa regola l'attesa avviene dentro il job, con lo stesso risultato.
 - **Cambiare la frequenza**: cambia i 17 minuti del job `attesa` (e il Wait timer dell'ambiente `ritmo`).
