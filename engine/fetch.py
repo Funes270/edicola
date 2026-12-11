@@ -32,7 +32,7 @@ import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WINDOW_HOURS = 72          # quanto a lungo restano le notizie
-MAX_ITEMS = 4500           # tetto di sicurezza sul numero di articoli
+MAX_ITEMS = 8000           # tetto di sicurezza sul numero di articoli (circa 3 giorni)
 SUMMARY_CHARS = 260
 REGIONAL_AGG_MAX = 40     # articoli massimi per ricerca regionale di Google News
 TIMEOUT = 20
